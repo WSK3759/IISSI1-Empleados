@@ -86,3 +86,48 @@ DELIMITER ;
 
 -- CALL p_populate();
 -- CALL p_raise_fee(4, 0.1);
+
+-- EJERCICIOS
+-- 1. Dar de baja a un empleado
+-- Implementa un procedimiento p_end_contract que ponga la fecha de fin del contrato de un empleado 
+-- y asigne sus subordinados activos a su jefe. 
+-- Debe rechazar empleados que ya hayan terminado y deshacer todos los cambios si alguno falla
+
+-- #region p_end_contract
+DELIMITER //
+CREATE OR REPLACE PROCEDURE p_end_contact (p_employee_id INT, p_end_date DATE)
+BEGIN
+	-- variables
+	DECLARE v_boss_id INT;
+	-- 1. comprobar que la fecha de fin es mayor (posterior) a la actual. Si es TRUE, asignamos la nueva fecha de fin del contrato; 
+	IF p_end_date > CURDATE() THEN
+		-- 1.1 Actualizar tabla employees con nueva fecha p_end_date para el empleado p_employee_id
+		UPDATE employees SET end_date = p_end_date WHERE employee_id = p_employee_id;
+		-- 1.2. Asignar sus subordinados activos a su jefe
+			-- A. seleccionar los employee_id de los subordinados del empleado p_employee_id y guardar el employee_id de su jefe
+			/*
+			SELECT e.employee_id
+			FROM employees e 
+			WHERE e.boss_id = p_employee_id AND e.end_;
+			*/
+			
+			SET v_boss_id = (SELECT e.boss_id FROM employees e WHERE e.employee_id = p_employee_id);
+			-- B. actualizar el jefe de los subordinados del empleado p_employee_id
+			UPDATE employees 
+				SET boss_id = v_boss_id
+				WHERE employee_id IN (
+					SELECT e.employee_id
+					FROM employees e 
+					WHERE e.boss_id = p_employee_id AND e.end_date <=> NULL
+				);
+	END IF;
+END //
+DELIMITER ;
+-- #endregion 
+
+-- CALL p_populate();
+
+-- Pedro (1) tiene tres subordinados (Luis, Ana y Daniel), pero solo Daniel está activo
+-- SELECT f_num_subordinantes(1);
+-- CALL p_end_contract(1, '2026-12-31');
+	

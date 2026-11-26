@@ -84,4 +84,19 @@ END //
 DELIMITER ;
 -- #endregion
 
--- SELECT f_sum_salaries();
+-- # region f_num_subordinantes
+DELIMITER //
+CREATE OR REPLACE FUNCTION f_num_subordinates(p_employee_id INT) RETURNS INT
+BEGIN
+	DECLARE v_total INT; -- guarda el numero de subordinados
+	
+	-- 1. seleccionar con COUNT contando el numero de employee_id que cumpla ambas condiciones:
+	-- que sea subordinado de p_employee_id y que esté activo
+	SELECT COUNT(*) INTO v_total
+	FROM employees e 
+	WHERE e.boss_id = p_employee_id AND (e.end_date <=> NULL OR e.end_date > CURDATE());
+	
+	RETURN v_total;
+END //
+DELIMITER ;
+-- # endregion
